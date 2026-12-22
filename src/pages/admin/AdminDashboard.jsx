@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { getCoroActual } from '../../lib/coro'
 import EncuestaDashboard from '../../components/EncuestaDashboard'
 import ResumenFinanciero from '../../components/ResumenFinanciero'
+import { useEstadoApp } from '../../hooks/useEstadoApp'
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
@@ -139,6 +140,11 @@ export default function AdminDashboard() {
         {/* Resumen financiero del mes — cuota + colectas activas */}
         <ResumenFinanciero />
       </div>
+
+      {/* Estado de la app: normal, receso o mantenimiento */}
+      <div style={{ marginTop: '24px' }}>
+        <EstadoAppAcceso onClick={() => navigate('/admin/estado-app')} />
+      </div>
     </div>
   )
 }
@@ -152,5 +158,23 @@ function StatCard({ val, label, color, bg, onClick }) {
       <div style={{ fontSize: '28px', fontWeight: '600', color, lineHeight: 1 }}>{val}</div>
       <div style={{ fontSize: '12px', color, opacity: 0.75, marginTop: '4px' }}>{label}</div>
     </div>
+  )
+}
+// Acceso a Estado de la app (normal, receso, mantenimiento)
+function EstadoAppAcceso({ onClick }) {
+  const { modo } = useEstadoApp()
+  const info = {
+    normal:        { emoji: '🎶', txt: 'Normal', bg: '#FFFFFF', borde: '#E8E6DF', color: '#5F5E5A' },
+    receso:        { emoji: '☀️', txt: 'Receso', bg: '#FBF3DF', borde: '#E8DBAE', color: '#6B4A00' },
+    mantenimiento: { emoji: '🛠️', txt: 'Mantenimiento', bg: '#FCEBEB', borde: '#F2C4C4', color: '#7A1F1F' },
+  }[modo] || {}
+  return (
+    <button onClick={onClick}
+      style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', textAlign: 'left', cursor: 'pointer',
+        background: info.bg, border: `1px solid ${info.borde}`, borderRadius: '12px', padding: '11px 14px', marginBottom: '20px' }}>
+      <span style={{ fontSize: '18px' }}>{info.emoji}</span>
+      <span style={{ flex: 1, fontSize: '13px', color: info.color }}>Estado de la app: <b>{info.txt}</b></span>
+      <span style={{ fontSize: '12px', fontWeight: 600, color: '#0F6E56' }}>Receso / mantenimiento →</span>
+    </button>
   )
 }
